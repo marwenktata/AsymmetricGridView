@@ -3,6 +3,7 @@ const bodyParser = require('body-parser');
 const fs = require('fs');
 const path = require('path');
 const xml2js = require('xml2js');
+const { flatten, unflatten } = require('flat');
 
 const app = express();
 const PORT = 3000;
@@ -42,11 +43,13 @@ app.post('/load', (req, res) => {
         if (ext === '.json') {
             try {
                 const jsonData = JSON.parse(data);
+                const flattenedData = flatten(jsonData);
                 // Convert to array of {key, value}
-                const result = Object.keys(jsonData).map(k => ({ key: k, value: jsonData[k] }));
+                const result = Object.keys(flattenedData).map(k => ({ key: k, value: flattenedData[k] }));
                 res.json({ data: result, type: 'json' });
             } catch (e) {
-                res.status(500).json({ error: 'Invalid JSON' });
+                console.error(e);
+                res.status(500).json({ error: 'Invalid JSON', details: e.message });
             }
         } else if (ext === '.xml') {
             xml2js.parseString(data, (err, result) => {
@@ -95,7 +98,8 @@ app.post('/save', (req, res) => {
         data.forEach(item => {
             jsonObject[item.key] = item.value;
         });
-        fs.writeFile(filePath, JSON.stringify(jsonObject, null, 2), (err) => {
+        const unflattenedData = unflatten(jsonObject);
+        fs.writeFile(filePath, JSON.stringify(unflattenedData, null, 2), (err) => {
             if (err) return res.status(500).json({ error: 'Error writing file' });
             res.json({ success: true });
         });
