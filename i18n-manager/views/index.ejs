@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>i18n Manager</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background-color: #f4f4f4; }
+        input[type="text"] { width: 100%; box-sizing: border-box; }
+        .controls { margin-bottom: 20px; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+
+    <h1>i18n Manager</h1>
+
+    <div class="controls">
+        <input type="text" id="filePath" placeholder="Enter file path (e.g. ../app/src/main/res/values/strings.xml or test.json)" style="width: 400px;">
+        <button onclick="loadFile()">Load</button>
+        <button onclick="saveFile()">Save</button>
+        <div id="message" class="error"></div>
+    </div>
+
+    <table id="i18nTable">
+        <thead>
+            <tr>
+                <th>Key</th>
+                <th>Value</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Rows will be populated here -->
+        </tbody>
+    </table>
+
+    <script>
+        let currentData = [];
+        let currentType = '';
+
+        async function loadFile() {
+            const filePath = document.getElementById('filePath').value;
+            const messageEl = document.getElementById('message');
+            messageEl.textContent = '';
+
+            try {
+                const response = await fetch('/load', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filePath })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    currentData = result.data;
+                    currentType = result.type;
+                    renderTable(currentData);
+                } else {
+                    messageEl.textContent = result.error;
+                }
+            } catch (err) {
+                messageEl.textContent = 'Error loading file';
+                console.error(err);
+            }
+        }
+
+        function renderTable(data) {
+            const tbody = document.querySelector('#i18nTable tbody');
+            tbody.innerHTML = '';
+
+            data.forEach((item, index) => {
+                const tr = document.createElement('tr');
+
+                const tdKey = document.createElement('td');
+                const keyInput = document.createElement('input');
+                keyInput.type = 'text';
+                keyInput.value = item.key;
+                keyInput.onchange = (e) => updateData(index, 'key', e.target.value);
+                tdKey.appendChild(keyInput);
+
+                const tdValue = document.createElement('td');
+                const valueInput = document.createElement('input');
+                valueInput.type = 'text';
+                valueInput.value = item.value;
+                valueInput.onchange = (e) => updateData(index, 'value', e.target.value);
+                tdValue.appendChild(valueInput);
+
+                tr.appendChild(tdKey);
+                tr.appendChild(tdValue);
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateData(index, field, value) {
+            currentData[index][field] = value;
+        }
+
+        async function saveFile() {
+             const filePath = document.getElementById('filePath').value;
+             const messageEl = document.getElementById('message');
+             messageEl.textContent = '';
+
+             try {
+                const response = await fetch('/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filePath, data: currentData, type: currentType })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    messageEl.textContent = 'Saved successfully!';
+                    messageEl.style.color = 'green';
+                    setTimeout(() => messageEl.style.color = 'red', 3000);
+                } else {
+                    messageEl.textContent = result.error;
+                }
+            } catch (err) {
+                messageEl.textContent = 'Error saving file';
+                console.error(err);
+            }
+        }
+    </script>
+</body>
+</html>
