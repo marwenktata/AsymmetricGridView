@@ -1,16 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.felipecsl.asymmetricgridview.app"
-    android:installLocation="preferExternal">
+    package="com.sheepfarm.manager">
 
     <application
+        android:name=".SheepFarmApplication"
         android:allowBackup="true"
-        android:icon="@drawable/ic_launcher"
+        android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:theme="@style/AppTheme" >
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.SheepFarmManager">
         <activity
-            android:name="com.felipecsl.asymmetricgridview.app.MainActivity"
-            android:label="@string/app_name" >
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.SheepFarmManager">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
